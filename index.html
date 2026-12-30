@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogNotes – Notes &amp; Internship Logbook Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="menuBtn" class="btn icon" aria-label="Open menu" aria-expanded="false">☰</button>
+    <strong>LogNotes</strong>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">LogNotes<small>Notes &amp; Internship Logbook</small></div>
+    <nav>
+      <a href="#dashboard" data-view="dashboard">Dashboard</a>
+      <a href="#notes" data-view="notes">My Notes</a>
+      <a href="#logbook" data-view="logbook">Internship Logbook</a>
+      <a href="#data" data-view="data">Backup &amp; Data</a>
+    </nav>
+    <p class="hint">Data is stored only in this browser.</p>
+  </aside>
+  <div id="overlay" class="overlay"></div>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <h1>Dashboard</h1>
+      <div class="stats">
+        <div class="card stat"><span id="statNotes">0</span>Total notes</div>
+        <div class="card stat"><span id="statEntries">0</span>Logbook entries</div>
+        <div class="card stat"><span id="statWeek">0</span>Entries this week</div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" data-action="new-note">+ New note</button>
+        <button class="btn primary" data-action="new-entry">+ New logbook entry</button>
+        <a class="btn" href="#data">Back up data</a>
+      </div>
+      <div class="card">
+        <h2>Recent activity</h2>
+        <ul id="recentList" class="recent"></ul>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section id="view-notes" class="view">
+      <div class="head">
+        <h1>My Notes</h1>
+        <div class="actions">
+          <button id="shareSelectedBtn" class="btn whatsapp" disabled>Share selected (0)</button>
+          <button class="btn primary" data-action="new-note">+ New note</button>
+        </div>
+      </div>
+      <div id="notesLayout" class="notes-layout">
+        <div class="notes-list">
+          <input id="noteSearch" type="search" placeholder="Search notes…" aria-label="Search notes">
+          <ul id="noteList"></ul>
+        </div>
+        <div class="card editor">
+          <p id="editorEmpty" class="empty">Select a note or create a new one.</p>
+          <div id="editorForm" hidden>
+            <button id="noteBackBtn" class="btn back">← All notes</button>
+            <input id="noteTitle" class="title-input" placeholder="Title" aria-label="Note title" maxlength="200">
+            <textarea id="noteContent" placeholder="Start writing…" aria-label="Note content"></textarea>
+            <div class="editor-foot">
+              <span id="saveStatus" class="hint" role="status"></span>
+              <div class="actions">
+                <button id="shareNoteBtn" class="btn whatsapp">Share to WhatsApp</button>
+                <button id="deleteNoteBtn" class="btn danger">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGBOOK -->
+    <section id="view-logbook" class="view">
+      <div class="head">
+        <h1>Internship Logbook</h1>
+        <div class="actions">
+          <button id="exportPdfBtn" class="btn">Export PDF</button>
+          <button class="btn primary" data-action="new-entry">+ New entry</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="entries" role="tab">Entries</button>
+        <button class="tab" data-tab="weekly" role="tab">Weekly summary</button>
+      </div>
+
+      <div id="tab-entries">
+        <div class="card filters">
+          <label>Search<input id="logSearch" type="search" placeholder="Tasks, skills, remarks…"></label>
+          <label>From<input id="logFrom" type="date"></label>
+          <label>To<input id="logTo" type="date"></label>
+          <button id="logClear" class="btn">Clear</button>
+        </div>
+        <p id="logCount" class="hint"></p>
+        <div id="entryList"></div>
+      </div>
+
+      <div id="tab-weekly" hidden>
+        <div class="card filters">
+          <button id="prevWeek" class="btn">← Previous</button>
+          <label>Week of<input id="weekDate" type="date"></label>
+          <label>Week starts on
+            <select id="weekStart"><option value="1">Monday</option><option value="0">Sunday</option></select>
+          </label>
+          <button id="nextWeek" class="btn">Next →</button>
+        </div>
+        <div id="weekSummary"></div>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section id="view-data" class="view">
+      <h1>Backup &amp; Data</h1>
+      <div class="card">
+        <h2>Back up</h2>
+        <p>Download all notes and logbook entries as a JSON file.</p>
+        <button id="backupBtn" class="btn primary">Download backup</button>
+      </div>
+      <div class="card">
+        <h2>Restore</h2>
+        <p>Restoring <strong>replaces</strong> the data in this browser with the backup file.</p>
+        <label class="btn">Choose backup file<input id="restoreInput" type="file" accept=".json,application/json" hidden></label>
+      </div>
+    </section>
+  </main>
+
+  <!-- Logbook entry form -->
+  <dialog id="entryDialog">
+    <form id="entryForm">
+      <h2 id="entryFormTitle">New entry</h2>
+      <div class="row">
+        <label>Date<input name="date" type="date" required></label>
+        <label>Day<input name="day" readonly tabindex="-1"></label>
+      </div>
+      <label>Tasks performed<textarea name="tasks" rows="4" required></textarea></label>
+      <label>Skills learned<textarea name="skills" rows="3"></textarea></label>
+      <label>Challenges<textarea name="challenges" rows="3"></textarea></label>
+      <label>Solutions<textarea name="solutions" rows="3"></textarea></label>
+      <label>Remarks<textarea name="remarks" rows="2"></textarea></label>
+      <div class="actions end">
+        <button type="button" id="entryCancel" class="btn">Cancel</button>
+        <button type="submit" class="btn primary">Save entry</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- WhatsApp share -->
+  <dialog id="shareDialog">
+    <h2>Share via WhatsApp</h2>
+    <label>Phone number with country code
+      <input id="sharePhone" type="tel" inputmode="tel" placeholder="+60 12-345 6789" autocomplete="off">
+    </label>
+    <p id="shareError" class="error" role="alert"></p>
+    <label>Enter your Message<textarea id="sharePreview" rows="7" readonly></textarea></label>
+    <p class="hint">WhatsApp opens with the message filled in. Nothing is sent until you press Send there.</p>
+    <div class="actions end">
+      <button class="btn" data-close>Cancel</button>
+      <a id="shareLink" class="btn whatsapp disabled" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+    </div>
+  </dialog>
+
+  <!-- PDF export -->
+  <dialog id="exportDialog">
+    <form id="exportForm">
+      <h2>Export logbook to PDF</h2>
+      <label>Student name<input name="student"></label>
+      <label>Company / organisation<input name="company"></label>
+      <label>Industry supervisor<input name="supervisor"></label>
+      <p id="exportInfo" class="hint"></p>
+      <p class="hint">In the print window, choose <strong>Save as PDF</strong> as the destination.</p>
+      <div class="actions end">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="printArea"></div>
+  <script src="script.js"></script>
+</body>
+</html>
